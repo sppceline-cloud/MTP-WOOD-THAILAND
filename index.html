@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTP Wood Thailand - ระบบสรุปการดำเนินงานและการเงิน</title>
+    <!-- Google Fonts: Inter & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-tree"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>MTP Wood Thailand</h1>
+                    <p>ระบบบูรณาการสรุปผลการดำเนินงานและการเงินประจำเดือน</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span>สรุปผล มิถุนายน 2569</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="overview">
+                <i class="fa-solid fa-chart-line"></i> ภาพรวมการดำเนินงาน
+            </button>
+            <button class="tab-btn" data-tab="mtp-expenses">
+                <i class="fa-solid fa-file-invoice"></i> MTP รายจ่าย
+            </button>
+            <button class="tab-btn" data-tab="mtp-revenue">
+                <i class="fa-solid fa-wallet"></i> MTP รายรับ
+            </button>
+            <button class="tab-btn" data-tab="jamjuree-revenue">
+                <i class="fa-solid fa-store"></i> จามจุรีย์ รายรับ
+            </button>
+            <button class="tab-btn" data-tab="twash-loans">
+                <i class="fa-solid fa-hand-holding-dollar"></i> เงินยืม ที.วอช
+            </button>
+            <button class="tab-btn" data-tab="pimas-expenses">
+                <i class="fa-solid fa-clipboard-list"></i> พี่มัสสำรองจ่าย
+            </button>
+        </nav>
+
+        <!-- 1. Overview Tab -->
+        <section class="tab-content active" id="overview">
+            <!-- KPI Grid -->
+            <div class="kpi-grid">
+                <!-- Total Income -->
+                <div class="kpi-card">
+                    <div class="kpi-icon icon-revenue">
+                        <i class="fa-solid fa-circle-arrow-down"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>รายรับรวมทั้งหมด</h3>
+                        <p id="kpi-total-revenue">฿0.00</p>
+                        <div class="kpi-sub">MTP + จามจุรีย์</div>
+                    </div>
+                </div>
+
+                <!-- Total Expenses -->
+                <div class="kpi-card">
+                    <div class="kpi-icon icon-expense">
+                        <i class="fa-solid fa-circle-arrow-up"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>รายจ่ายรวม MTP</h3>
+                        <p id="kpi-total-expenses">฿0.00</p>
+                        <div class="kpi-sub">รวมสลิปและใบเสร็จ</div>
+                    </div>
+                </div>
+
+                <!-- Gross Profit -->
+                <div class="kpi-card">
+                    <div class="kpi-icon icon-balance">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>รายรับสุทธิ (MTP Net)</h3>
+                        <p id="kpi-net-profit">฿0.00</p>
+                        <div class="kpi-sub" id="kpi-net-profit-sub">รายรับหักรายจ่ายของ MTP</div>
+                    </div>
+                </div>
+
+                <!-- Cumulative Loans -->
+                <div class="kpi-card">
+                    <div class="kpi-icon icon-loan">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>ยอดค้างยืม ที.วอช</h3>
+                        <p id="kpi-total-loans">฿0.00</p>
+                        <div class="kpi-sub">ยอดคงเหลือสะสมสุทธิ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="dashboard-row">
+                <!-- Left: MTP Cash Flow Compare -->
+                <div class="dashboard-card">
+                    <h2><i class="fa-solid fa-chart-column"></i> เปรียบเทียบรายรับ - รายจ่าย MTP</h2>
+                    <div class="chart-box">
+                        <canvas id="cashflowChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Right: Category Breakdown -->
+                <div class="dashboard-card">
+                    <h2><i class="fa-solid fa-bars-progress"></i> สัดส่วนการใช้จ่ายของ MTP รายจ่าย</h2>
+                    <div class="breakdown-list" id="expense-breakdown-list">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-row">
+                <!-- Left: Jamjuree Summary -->
+                <div class="dashboard-card">
+                    <h2><i class="fa-solid fa-receipt"></i> สรุปแผ่นงาน จามจุรีย์ รายรับ</h2>
+                    <div class="breakdown-list" id="jamjuree-summary-info">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Right: PiMas Summary -->
+                <div class="dashboard-card">
+                    <h2><i class="fa-solid fa-hand-holding-hand"></i> บัญชีพี่มัส - สรุปเงินสำรองจ่าย</h2>
+                    <div class="breakdown-list" id="pimas-summary-info">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Detailed Data Tabs (MTP Expenses, MTP Revenue, etc.) -->
+        <section class="tab-content" id="mtp-expenses">
+            <div class="table-section">
+                <div class="table-header">
+                    <h2 id="table-title-mtp-expenses">รายการเดินบัญชี MTP รายจ่าย</h2>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-mtp-expenses" placeholder="ค้นหา วันที่, รายการ, หมายเหตุ...">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="table-mtp-expenses">
+                        <!-- Dynamic structure -->
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <div class="page-info" id="info-mtp-expenses"></div>
+                    <div class="page-controls" id="controls-mtp-expenses"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-content" id="mtp-revenue">
+            <div class="table-section">
+                <div class="table-header">
+                    <h2 id="table-title-mtp-revenue">รายการเดินบัญชี MTP รายรับ</h2>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-mtp-revenue" placeholder="ค้นหา...">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="table-mtp-revenue">
+                        <!-- Dynamic structure -->
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <div class="page-info" id="info-mtp-revenue"></div>
+                    <div class="page-controls" id="controls-mtp-revenue"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-content" id="jamjuree-revenue">
+            <div class="table-section">
+                <div class="table-header">
+                    <h2 id="table-title-jamjuree-revenue">รายการเดินบัญชี จามจุรีย์ รายรับ</h2>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-jamjuree-revenue" placeholder="ค้นหา...">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="table-jamjuree-revenue">
+                        <!-- Dynamic structure -->
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <div class="page-info" id="info-jamjuree-revenue"></div>
+                    <div class="page-controls" id="controls-jamjuree-revenue"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-content" id="twash-loans">
+            <div class="table-section">
+                <div class="table-header">
+                    <h2 id="table-title-twash-loans">รายการบัญชีเงินยืม T-WASH</h2>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-twash-loans" placeholder="ค้นหา...">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="table-twash-loans">
+                        <!-- Dynamic structure -->
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <div class="page-info" id="info-twash-loans"></div>
+                    <div class="page-controls" id="controls-twash-loans"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-content" id="pimas-expenses">
+            <div class="table-section">
+                <div class="table-header">
+                    <h2 id="table-title-pimas-expenses">รายการบัญชีเงินสำรองจ่าย พี่มัส</h2>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-pimas-expenses" placeholder="ค้นหา...">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="table-pimas-expenses">
+                        <!-- Dynamic structure -->
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <div class="page-info" id="info-pimas-expenses"></div>
+                    <div class="page-controls" id="controls-pimas-expenses"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 MTP Wood Thailand. ระบบสรุปผลวิเคราะห์การเงินและข้อมูลเดินบัญชีบูรณาการทุกแผ่นงานในธีม ขาว-น้ำตาล</p>
+        </footer>
+    </div>
+
+    <!-- Load data.js (Variables: EXCEL_DATA) -->
+    <script src="data.js"></script>
+    <!-- Load app.js -->
+    <script src="app.js"></script>
+</body>
+</html>
